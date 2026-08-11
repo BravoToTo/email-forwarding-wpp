@@ -1,0 +1,18 @@
+{
+  "imap": {
+    "user": "username",
+    "password": "password",
+    "host": "imap.example.com",
+    "port": 993,
+    "authTimeout": 10000,
+    "tls": true,
+    "tlsOptions": {
+      "rejectUnauthorized": false
+    }
+  },
+  "chatName": "chatName",
+  "chatId": "JID",
+  "ReadAgain": 5000,
+  "ReadFROM": "email@example.com",
+  "maxLogAgeDays": 1
+}
