@@ -14,24 +14,27 @@ export async function initWhatsApp() {
         logger: baileysLogger
     })
 
-    currentSocket.ev.on('connection.update', (update) => {
-        const { connection, lastDisconnect, qr } = update
-        if (qr) {
-            qrcode.generate(qr, { small: true })
-        }
-        if (connection === 'close') {
-            const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut
-            logger.error('connection closed due to', lastDisconnect?.error, ', reconnecting:', shouldReconnect)
-            if (shouldReconnect) {
-                initWhatsApp()
+    currentSocket.ev.process(async (events) => {
+        if (events['connection.update']) {
+            const { connection, lastDisconnect, qr } = events['connection.update']
+            if (qr) {
+                qrcode.generate(qr, { small: true })
             }
-        } else if (connection === 'open') {
-            logger.info('opened connection')
+            if (connection === 'close') {
+                const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut
+                logger.error('connection closed due to', lastDisconnect?.error, ', reconnecting:', shouldReconnect)
+                if (shouldReconnect) {
+                    initWhatsApp()
+                }
+            } else if (connection === 'open') {
+                logger.info('opened connection')
+            }
+        }
+
+        if (events['creds.update']) {
+            await saveCreds()
         }
     })
-
-    // Save credentials whenever they are updated
-    currentSocket.ev.on('creds.update', saveCreds)
 
     return currentSocket
 }
@@ -43,5 +46,22 @@ export async function sendWhatsAppMessage(chatId, message) {
         throw new Error('WhatsApp client does not expose sendMessage')
     }
 
-    return sock.sendMessage(chatId, { text: message })
+    try {
+        const result = await sock.sendMessage(chatId, { text: message })
+
+        logger.info({
+            messageId: result?.key?.id,
+            chatId
+        }, 'WhatsApp message sent')
+
+        return result
+
+    } catch (error) {
+        logger.error({
+            error,
+            chatId
+        }, 'WhatsApp message failed')
+
+        throw error
+    }
 }
