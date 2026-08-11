@@ -1,0 +1,27 @@
+{
+  "name": "email-forwarding-baileys",
+  "version": "1.0.0",
+  "description": "Forwards emails to whatsapp",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "build": "node sea-build.js && node --experimental-sea-config sea-config.json && node -e \"require('fs').copyFileSync(process.execPath, 'EmailForwarding.exe')\" && npx postject EmailForwarding.exe NODE_SEA_BLOB sea-prep.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2"
+  },
+  "author": "ToTo",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "html-to-text": "^10.0.0",
+    "imap-simple": "^5.1.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6"
+  },
+  "allowScripts": {
+    "@whiskeysockets/baileys@7.0.0-rc14": true,
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.5": true
+  }
+}
